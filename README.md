@@ -34,9 +34,16 @@
 
 ---
 
-### 3. 系统级 QA：4 段端到端延迟拆解与底层根因排障（[`04`](./04-systems-benchmark-and-governance/)）
-- **4 段控变量延迟拆解**：把跨采集、重建软件、网络传输与引擎后处理的延迟黑盒拆成 4 段独立测量（8 ms 高速逐帧 + 激光标定 + 双 VM 对照 + Unity Profile Analyzer A/B 排除后处理嫌疑），抓包定位原始 UDP 跳过握手导致的魔数 `actorId` 映射失效。
+### 3. 高可用商业交付底座：4 段延迟拆解与底层根因排障（[`04`](./04-systems-benchmark-and-governance/)）
+- 把跨采集、重建、网络传输与引擎后处理的延迟黑盒拆为 4 段控变量测量，保障实时交互体验的工程底线。
+
+<details>
+<summary><strong>展开查看：工程排障明细（UDP 抓包、Windows 原子写并发与跨平台哈希排查）</strong></summary>
+
+- **4 段控变量延迟拆解**：8 ms 高速逐帧 + 激光标定 + 双 VM 对照 + Unity Profile Analyzer A/B 排除后处理嫌疑，抓包定位原始 UDP 跳过握手导致的魔数 `actorId` 映射失效。
 - **底层根因排障集**：覆盖 Windows `tmp+rename` 原子写与文件锁冲突触发的 `1/12` 偶发 `EPERM`、Git `core.autocrlf=true` 导致的 60 文件哈希误报、以及 9 周多分支验收防返工流程；跨模型网关（Claude→Gemini）`assistant_prefill` 与 `reasoning_effort` 兼容排查另记在 [`02/token-economics-audit.md`](./02-ai-eval-and-simulation/token-economics-audit.md)。
+
+</details>
 
 ---
 
