@@ -74,6 +74,7 @@ flowchart LR
 | **多策略成长曲线确定性校准脚本** | [`./demo-simulation/run_sim.py`](./demo-simulation/run_sim.py) | 复现旧乘法衰减曲线 vs 非线性校准曲线、回落窗口敏感度与单维阈值重叠反例：`python 02-ai-eval-and-simulation/demo-simulation/run_sim.py` |
 | **导出表基础格式自检附件** | [`./demo-simulation/validate_csv.py`](./demo-simulation/validate_csv.py) | 对已入库只读示例 [`sample_testcases.csv`](./demo-simulation/sample_testcases.csv) 执行基础 UTF-8 BOM、列齐、ID 防重与乱码自检 |
 | **Mock-MCP QA 沙盒自回滚代理** | [`./mcp-qa-gym-mve/`](./mcp-qa-gym-mve/) | 6 站引擎无关 JSON-RPC 2.0 沙盒闭环与 3 故障受控红→绿自检：`python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test` |
+| **双阶段裁判校准门禁（T-01）** | [`./judge-calibration-pilot/`](./judge-calibration-pilot/) | `N=21` 中文盲标预检触发 `BLOCK_EXPANSION`（`N>=20, >=70%` 门限）：叠加 L1 6 维 AI 味检测器捕获 `7/9` `ai_cs_tone`、挽回 `4/6` 假阳性，一致率 `47.62% → 66.67% (+19.05pp)`、Kappa `-0.222 → +0.039`，拦截 `11/100` 串角色幻觉：`python 02-ai-eval-and-simulation/judge-calibration-pilot/run_pilot_kappa_gate.py --self-test` |
 | **上下文与 Token 审计** | [`./token-economics-audit.md`](./token-economics-audit.md) | Token 拆账与 Transformer U 型注意力上下文瘦身审计案例 |
 
 ### 附：上下文 U 型注意力实时 X 光透视（实机运行截屏 · 已脱敏）

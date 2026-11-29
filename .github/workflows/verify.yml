@@ -32,6 +32,9 @@ jobs:
       - name: Run T-04 Mock-MCP QA Gym MVE self-test (Controlled RED -> GREEN)
         run: python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test
 
+      - name: Run T-01 Two-Stage Pilot-Before-Scale Judge Calibration Gate self-test
+        run: python 02-ai-eval-and-simulation/judge-calibration-pilot/run_pilot_kappa_gate.py --self-test
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:

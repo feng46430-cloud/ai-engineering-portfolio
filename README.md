@@ -52,7 +52,7 @@
 
 - **业务与体验痛点**：生成式评测易被虚假高分蒙蔽；长程对话中的非正文标签会让 API 费用无声飙升；商业抽卡若用朴素尾包保底，上线即遭“摸包套利”与隐性通胀。
 - **策略解法与收益**：
-  1. **评测口径校准**：在 [`03 · 评测校准实录`](./03-deterministic-guardrails/human-vs-ai-sparring-playbook.md) 中拆穿早期 `98%+` 虚高报告，改用 Gate 0 一票否决、单玩家空载耗时与注入/表达拆轨核算，并沉淀 **5-Gate 文档×源码核验流程**。
+  1. **评测口径校准**：在 [`03 · 评测校准实录`](./03-deterministic-guardrails/human-vs-ai-sparring-playbook.md) 中拆穿早期 `98%+` 虚高报告，改用 Gate 0 一票否决、单玩家空载耗时与注入/表达拆轨核算，并沉淀 **5-Gate 文档×源码核验流程**；针对模型裁判偏置新增 [**双阶段 Pilot-Before-Scale 校准门禁**](./02-ai-eval-and-simulation/judge-calibration-pilot/)（`N >= 20` 且一致率 `>= 70%` 门限），`N = 21` 中文预检检出 `11/100` 串角色裁判幻觉并触发 `BLOCK_EXPANSION`，叠加 L1 6 维 AI 味检测器捕获 `7/9` `ai_cs_tone`、挽回 `4/6` 假阳性，一致率由 `47.62% → 66.67% (+19.05pp)`、Kappa `-0.222 → +0.039`。
   2. **长对话 API 成本砍掉 `88.7%`**：定位历史思考块与状态标签误触 31 条无关知识库的根因，201 轮单存档 `N = 3` 消融使单轮输入由 `133k` 回落至 **`15k` Token（`-88.7%`）**，且显式点名召回不受影响（[原始 JSON](./05-rp-narrative-and-ablation/real-ablation-results.json)）。
   3. **五层商业卡池防套利仿真**：在 [`02 · 概率仿真`](./02-ai-eval-and-simulation/) 用 `5,000` 盒零依赖仿真证明尾包死保底会引发 `28.6%` 尾包摸包漏洞与 `+28.7%` 隐性通胀，改为整盒保底 + Fisher-Yates 洗牌 + 反向掉率补偿 + `1/1` 全局唯一锁，实测空盒 `0%`、期望守恒 `1.10`、尾包回归 `8.26%`。
 
@@ -91,9 +91,10 @@ cd ai-engineering-portfolio
 # 1) 5,000 盒五层卡池防摸包、期望守恒与 1/1 全局唯一锁仿真
 python 02-ai-eval-and-simulation/demo-simulation/run_gacha_box_sim.py
 
-# 2) 长周期数值曲线校准与单维阈值重叠反例 + 6 站 Mock-MCP QA 沙盒自回滚自检
+# 2) 长周期数值曲线校准与单维阈值重叠反例 + T-04 Mock-MCP QA 沙盒自检 + T-01 裁判校准门禁自检
 python 02-ai-eval-and-simulation/demo-simulation/run_sim.py
 python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test
+python 02-ai-eval-and-simulation/judge-calibration-pilot/run_pilot_kappa_gate.py --self-test
 
 # 3) 01 模块内存态校验（15/15 CAS 并发）+ 多步 Agent 轨迹评测与 Replay-Diff 回归门禁（16/16）
 node --test 01-multi-agent-orchestrator/mve/mve.test.mjs
