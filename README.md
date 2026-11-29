@@ -91,8 +91,9 @@ cd ai-engineering-portfolio
 # 1) 5,000 盒五层卡池防摸包、期望守恒与 1/1 全局唯一锁仿真
 python 02-ai-eval-and-simulation/demo-simulation/run_gacha_box_sim.py
 
-# 2) 长周期数值曲线校准与单维阈值重叠反例脚本
+# 2) 长周期数值曲线校准与单维阈值重叠反例 + 6 站 Mock-MCP QA 沙盒自回滚自检
 python 02-ai-eval-and-simulation/demo-simulation/run_sim.py
+python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test
 
 # 3) 01 模块内存态校验（15/15 CAS 并发）+ 多步 Agent 轨迹评测与 Replay-Diff 回归门禁（16/16）
 node --test 01-multi-agent-orchestrator/mve/mve.test.mjs

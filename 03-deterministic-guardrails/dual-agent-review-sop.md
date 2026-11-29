@@ -8,10 +8,14 @@
 
 ```mermaid
 flowchart LR
-    H["架构与规格负责人 (Human)<br/>定义 Spec / 边界 / 回滚硬条款"] --> B["Builder Agent<br/>按 Spec 编码实现 + 跑基础单测"]
-    B --> R["Independent Read-Only Reviewer Agent<br/>严禁改文件 · 逐行核对 Diff 与竞态"]
-    R -- "FAIL：列出 file:line 级缺陷" --> B
-    R -- "PASS：全条款达标" --> V["零成本门禁 + 端到端真机验收"]
+    H["架构负责人"]
+    B["Builder"]
+    R["Reviewer"]
+    V["端到端验收"]
+    H --> B
+    B --> R
+    R -- "FAIL" --> B
+    R -- "PASS" --> V
 ```
 
 ---

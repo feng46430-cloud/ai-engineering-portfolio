@@ -29,6 +29,9 @@ jobs:
       - name: Run Gate 5 deterministic CSV validator
         run: python 02-ai-eval-and-simulation/demo-simulation/validate_csv.py
 
+      - name: Run T-04 Mock-MCP QA Gym MVE self-test (Controlled RED -> GREEN)
+        run: python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:

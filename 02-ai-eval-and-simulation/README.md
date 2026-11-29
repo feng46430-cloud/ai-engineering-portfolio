@@ -26,7 +26,7 @@
    - **Gate 4（前台白话 × 后台灰盒分离）**：执行步骤列零代码术语确保新人秒上手；排查辅助列内嵌定位锚点，提单即可直达定责。
    - **Gate 5（测试沙盒反向映射 + 单源双输出）**：由用例反推测试沙盒摆桩规格，脚本同源导出评审稿与导入表并通过格式/防重/乱码确定性门禁（配套脱敏示例表与格式校验脚本见下方 `validate_csv.py`）。
 2. **闭环测试沙盒、引擎协议联动冒烟与 CI 三维归因思路**
-   - 由核心用例反推隔离验收沙盒做闭环回归，避免在大地图/复杂环境中低效跑测；进一步打通 **「引擎 MCP 实机操控 + 服务端调试接口动态改参/跑后毫秒级自动回滚 + 坐标位移阈值断言 + 新增未知 Error 日志门禁 + 失败现场截图留证」** 的分钟级端到端自动化回归范式；
+   - 由核心用例反推隔离验收沙盒做闭环回归，避免在大地图/复杂环境中低效跑测；已将上述「引擎 MCP 实机操控 + 动态改参/毫秒级自动回滚 + 位移/守恒不变量断言 + 新增未知 Error 日志门禁」方法论沉淀为引擎无关、零外部依赖的参考实现 [**`mcp-qa-gym-mve`**](./mcp-qa-gym-mve/)（JSON-RPC 2.0 Mock 引擎 + 6 站 `TP_QA_*` 声明式沙盒清单，支持 `Controlled RED -> GREEN` 自动自检）；
    - 将多仓配置/导出异常（含父类资产级联改动、孤儿配置与锁阻塞）从根源拆为「人工漏操作 / 代码缺陷 / 工具缺防呆」三类归因并去重催办，避免仅按最后提交人误追责。
 
 ### R · 通用工程价值
@@ -35,10 +35,12 @@
 
 ```mermaid
 flowchart LR
-    G1["Gate 1<br/>全子树+宽表完整采集<br/>校验边界防静默截断"] --> G2["Gate 2<br/>引用展开 × 真实源码核验<br/>剥离未实现预留项"]
-    G2 --> G3["Gate 3<br/>写前 4 维覆盖审计<br/>组合矩阵/边界/异常/持久化"]
-    G3 --> G4["Gate 4<br/>白话前台 + 灰盒后台分离<br/>新人易跑 × 排障直达定责"]
-    G4 --> G5["Gate 5<br/>测试场反向映射<br/>单源双输出 + 确定性门禁"]
+    G1["Gate 1: 采集<br/>防截断"]
+    G2["Gate 2: 源码核验"]
+    G3["Gate 3: 4维审计"]
+    G4["Gate 4: 前后台分离"]
+    G5["Gate 5: 确定性门禁"]
+    G1 --> G2 --> G3 --> G4 --> G5
 ```
 
 ---
@@ -71,6 +73,7 @@ flowchart LR
 | **五层卡池期望守恒与防摸包仿真** | [`./demo-simulation/run_gacha_box_sim.py`](./demo-simulation/run_gacha_box_sim.py) | 5,000 盒三态概率对照：朴素随机 vs 尾包保底（暴露摸包漏洞与 `+28.7%` 期望通胀）vs 整盒保底 + Fisher-Yates 洗牌 + 基础掉率补偿守恒 + `1/1` 全局锁：`python 02-ai-eval-and-simulation/demo-simulation/run_gacha_box_sim.py` |
 | **多策略成长曲线确定性校准脚本** | [`./demo-simulation/run_sim.py`](./demo-simulation/run_sim.py) | 复现旧乘法衰减曲线 vs 非线性校准曲线、回落窗口敏感度与单维阈值重叠反例：`python 02-ai-eval-and-simulation/demo-simulation/run_sim.py` |
 | **导出表基础格式自检附件** | [`./demo-simulation/validate_csv.py`](./demo-simulation/validate_csv.py) | 对已入库只读示例 [`sample_testcases.csv`](./demo-simulation/sample_testcases.csv) 执行基础 UTF-8 BOM、列齐、ID 防重与乱码自检 |
+| **Mock-MCP QA 沙盒自回滚代理** | [`./mcp-qa-gym-mve/`](./mcp-qa-gym-mve/) | 6 站引擎无关 JSON-RPC 2.0 沙盒闭环与 3 故障受控红→绿自检：`python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test` |
 | **上下文与 Token 审计** | [`./token-economics-audit.md`](./token-economics-audit.md) | Token 拆账与 Transformer U 型注意力上下文瘦身审计案例 |
 
 ### 附：上下文 U 型注意力实时 X 光透视（实机运行截屏 · 已脱敏）

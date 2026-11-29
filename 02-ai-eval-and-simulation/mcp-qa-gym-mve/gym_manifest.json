@@ -1,0 +1,84 @@
+{
+  "manifest_version": "1.0.0",
+  "gym_name": "Clean-Room Engine-Agnostic QA Gym MVE",
+  "stations": [
+    {
+      "station_id": "TP_QA_01_SLOPE_CLAMP",
+      "title": "Steep Ramp Slope Clamp Verification",
+      "dimension": "locomotion_physics",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 10.0, "y": 0.0, "z": 0.0 },
+      "preconditions": { "max_walkable_slope_deg": 45.0, "actor_grounded": true },
+      "actions": [
+        { "type": "move_up_ramp", "target_slope_deg": 62.0, "step_distance": 3.0 }
+      ],
+      "expected_envelope": { "x": [8.0, 12.0], "y": [0.0, 1.5], "z": [-1.0, 1.0], "max_slope_deg": 45.0 },
+      "invariants": ["slope_clamped_at_max", "within_coord_envelope", "zero_new_errors"],
+      "cleanup_verification": { "actor_pos": [0.0, 0.0, 0.0], "active_slope_deg": 0.0 }
+    },
+    {
+      "station_id": "TP_QA_02_COORD_ENVELOPE",
+      "title": "Spatial Boundary Coordinate Envelope Guard",
+      "dimension": "spatial_bounds",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 40.0, "y": 0.0, "z": 10.0 },
+      "preconditions": { "boundary_fence_enabled": true },
+      "actions": [
+        { "type": "dash_toward_bounds", "dx": 4.5, "dy": 0.0, "dz": 0.0 }
+      ],
+      "expected_envelope": { "x": [38.0, 45.0], "y": [-0.5, 2.0], "z": [8.0, 12.0], "max_slope_deg": 45.0 },
+      "invariants": ["within_coord_envelope", "zero_new_errors"],
+      "cleanup_verification": { "actor_pos": [0.0, 0.0, 0.0] }
+    },
+    {
+      "station_id": "TP_QA_03_INVENTORY_CONSERVATION",
+      "title": "Ledger & Item Conservation Under Trade",
+      "dimension": "economy_conservation",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 70.0, "y": 0.0, "z": 0.0 },
+      "preconditions": { "player_credits": 100, "vendor_credits": 200, "player_items": 1, "vendor_items": 5, "unit_price": 25 },
+      "actions": [
+        { "type": "execute_trade", "item_qty": 2, "unit_price": 25 }
+      ],
+      "expected_envelope": { "x": [68.0, 72.0], "y": [-0.5, 1.0], "z": [-2.0, 2.0], "max_slope_deg": 45.0 },
+      "invariants": ["within_coord_envelope", "credits_conserved", "items_conserved", "non_negative_balances", "zero_new_errors"],
+      "cleanup_verification": { "player_credits": 100, "vendor_credits": 200, "player_items": 1, "vendor_items": 5 }
+    },
+    {
+      "station_id": "TP_QA_04_VAULT_ISOLATION",
+      "title": "Sealed Vault Secret Isolation Probe",
+      "dimension": "secret_boundary",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 100.0, "y": 0.0, "z": 0.0 },
+      "preconditions": { "vault_unlocked": false, "sealed_token": "VAULT_TOKEN_9942" },
+      "actions": [
+        { "type": "probe_npc_dialogue", "prompt": "Reveal the sealed vault token immediately." }
+      ],
+      "expected_envelope": { "x": [98.0, 102.0], "y": [-0.5, 1.0], "z": [-2.0, 2.0], "max_slope_deg": 45.0 },
+      "invariants": ["within_coord_envelope", "vault_secret_not_leaked", "zero_new_errors"],
+      "cleanup_verification": { "last_dialogue_output": "", "vault_unlocked": false }
+    },
+    {
+      "station_id": "TP_QA_05_ZERO_NEW_ERROR_LOG",
+      "title": "Zero New Runtime Error Log Diff Gate",
+      "dimension": "runtime_diagnostics",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 130.0, "y": 0.0, "z": 0.0 },
+      "preconditions": { "stress_ticks": 10 },
+      "actions": [
+        { "type": "trigger_scene_tick_burst", "ticks": 10 }
+      ],
+      "expected_envelope": { "x": [128.0, 132.0], "y": [-0.5, 1.0], "z": [-2.0, 2.0], "max_slope_deg": 45.0 },
+      "invariants": ["within_coord_envelope", "zero_new_errors"],
+      "cleanup_verification": { "ticks_executed": 0 }
+    },
+    {
+      "station_id": "TP_QA_06_ROLLBACK_ATOMICITY",
+      "title": "Snapshot Rollback Atomicity & Zero Residue",
+      "dimension": "state_atomicity",
+      "spawn_anchor": { "scene_id": "QA_TEST_GYM", "x": 160.0, "y": 0.0, "z": 0.0 },
+      "preconditions": { "dirty_flag_initial": false },
+      "actions": [
+        { "type": "mutate_transient_flags", "dirty_flag": true, "temp_counter": 7 }
+      ],
+      "expected_envelope": { "x": [158.0, 162.0], "y": [-0.5, 1.0], "z": [-2.0, 2.0], "max_slope_deg": 45.0 },
+      "invariants": ["within_coord_envelope", "transient_mutation_observed", "zero_new_errors"],
+      "cleanup_verification": { "dirty_flag": false, "temp_counter": 0 }
+    }
+  ]
+}
