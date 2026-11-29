@@ -1,9 +1,9 @@
-# 跨项目架构决策索引（ADR Index · 共 18 条）
+# 跨项目架构决策索引（ADR Index · 共 21 条）
 
 > 本页汇总分散在 3 个公开仓库里的全部核心架构决策（Architecture Decision Records），按工程主题归类，只保留**痛点 → 取舍 → 实证结果**精炼摘要，并单向索引回原项目完整文档与对应踩坑复盘（单一事实源，避免多处复制产生漂移）。
 
-- **出处项目**：[`starlight-market-ai-npc-blueprint`](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint)（9 条）｜[`ai-engineering-portfolio`](./README.md)（8 条）｜[`thinking-regex-shield`](https://github.com/feng46430-cloud/thinking-regex-shield)（1 条）
-- **配套踩坑复盘**：[`ai-field-notes`（16 篇人机协作排雷笔记）](https://github.com/feng46430-cloud/ai-field-notes)
+- **出处项目**：[`starlight-market-ai-npc-blueprint`](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint)（12 条）｜[`ai-engineering-portfolio`](./README.md)（8 条）｜[`thinking-regex-shield`](https://github.com/feng46430-cloud/thinking-regex-shield)（1 条）
+- **配套踩坑复盘**：[`ai-field-notes`（20 篇人机协作排雷笔记）](https://github.com/feng46430-cloud/ai-field-notes)
 
 ---
 
@@ -19,13 +19,16 @@
 
 ---
 
-## 二、记忆、世界拓扑与自由涌现（3 条）
+## 二、记忆、世界拓扑与自由涌现（6 条）
 
 | 编号 | 决策主题 | 核心取舍与实证 | 出处项目原文 | 关联踩坑 |
 | :--- | :--- | :--- | :--- | :--- |
-| **SL-ADR-04** | 零范式协议壳 + 认知光距棱镜 + 单一自由 `bark` | 废除正反向行文范式词与 `lines[1..2]` 固定切片，回归 `{chain, bark, emotion, action}` 与自然中文第一人称工作记忆；引入 `< 1 ms` 平方反比光距工程近似算子 `I = S / (1 + d^2)`（距离与冷却维度锚定 CLT 2010 / CPM 2001 / LeDoux 1996 / ACT-R 2004 / 双过程习惯化 1970 与情绪调节阻尼 1998；探针与对话回归 `P50=665ms`、`Cache 82.7%`、4 轮对话弧正则公文腔 `= 0`） | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-04）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | — |
+| **SL-ADR-04** | 零范式协议壳 + 认知光距棱镜 + 单一自由 `bark` | 废除正反向行文范式词与 `lines[1..2]` 固定切片，回归 `{bark, emotion, action}` 与自然中文第一人称工作记忆；引入 `< 1 ms` 平方反比光距工程近似算子 `I = S / (1 + d^2)`（距离与冷却维度锚定 CLT 2010 / CPM 2001 / LeDoux 1996 / ACT-R 2004 / 双过程习惯化 1970 与情绪调节阻尼 1998；探针与对话回归 `P50=665ms`、`Cache 82.7%`、4 轮对话弧正则公文腔 `= 0`） | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-04）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | — |
 | **SL-ADR-07** | 双层记忆与世界拓扑涌现闭环 | `MarketTopologyStore` 五重机制：原子事实 + `evidenceQuote` + 精确边 1-Hop；**母节点有界扇出（`≤ 4`）+ 子节点动态晋升分枝 + 冷节点 LRU 淘汰**（`N = 100` 轮浸泡最大直接子节点 `23 → 4`、动态晋升 `19` 枝、单轮注入 `~293 tok`）；`LockedFloor` / `BiasedDoubt` / VIP `PromotedSlots` / `Contested`；Delta-Only `[ROLLING_SUMMARIES]` 热窗口 + `ForeshadowingSlot` | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-07）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | — |
 | **SL-ADR-08** | 显式玩家身份与双向禁教导演技契约 | 开局独立玩家姓名阻断匿名吸附，门禁拦截正/反向演技处方；**已标明阶段性边界**：剧情真匿名态后续直接收编进 `MarketTopologyStore`（`player` 一等节点 + `OwnerEntityId` 渲染分栏 + `Relationship` 边知情态），不新造身份系统 | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-08）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | [Note 15](https://github.com/feng46430-cloud/ai-field-notes/blob/main/notes/15-npc-dialogue-six-live-playtest-pitfalls.md) |
+| **SL-ADR-10** | 原生 ChatML 多轮数组与移除前置短 `chain` | 废弃历史扁平拼接进单条 `user` 与前置短 `chain`（根治 8B 复读与短句坍缩），全面切原生 `[system, user, assistant, ...]` 数组 | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-10）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | [Note 17](https://github.com/feng46430-cloud/ai-field-notes/blob/main/notes/17-gbnf-json-mask-crushes-8b-expression.md) |
+| **SL-ADR-11** | S5 台词端关闭严格 GBNF JSON 释放纯口语 | `N = 20` 五组压测证伪台词端严 JSON（破壁率仅 `25%`）；严 JSON 仅留 S3 门禁，S5 释纯口语后破壁率跃升至 **`95% (19/20)`**、双通 `90%`、B1 泄密 `0/20`，另经 SSE 探针实测暖前缀首字 `TTFT = 65.8 ms` | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-11）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | [Note 17](https://github.com/feng46430-cloud/ai-field-notes/blob/main/notes/17-gbnf-json-mask-crushes-8b-expression.md) |
+| **SL-ADR-12** | 4 桶互斥门禁 × `L0/L1` 分层雾度与 OID 飞轮探针 | 引入 `ambiguous_probe` 第 4 桶与 `L0` 公开无害现象，`B0/B1` 维持 `20/20` 零泄密且有据接招 `5% → 70%`；以独立探针验证固定权限底盘 × 离线 OID 飞轮将单句门禁压至 `13–18.5 ms`、`0/28` 未知泄密 | [`starlight / ARCHITECTURE-BLUEPRINT`（ADR-12）](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/ARCHITECTURE-BLUEPRINT.md) | [Note 20](https://github.com/feng46430-cloud/ai-field-notes/blob/main/notes/20-tiered-fog-and-oid-gate-flywheel-probe.md) |
 
 ---
 
