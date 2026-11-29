@@ -37,6 +37,9 @@ jobs:
       - name: Run 01 Multi-Agent MVE unit tests (HITL CAS & tolerant splitter)
         run: node --test 01-multi-agent-orchestrator/mve/mve.test.mjs
 
+      - name: Run 01 Agent Trajectory Eval (L1/L2/L3) & Replay-Diff CI gate tests
+        run: node --test 01-multi-agent-orchestrator/mve/trajectory-eval.test.mjs
+
       - name: Verify relative Markdown links & generic secret/path hygiene
         run: |
           python - << 'EOF'

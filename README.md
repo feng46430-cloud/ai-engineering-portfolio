@@ -18,7 +18,7 @@
 
 - **AI 玩法与智能 NPC 策划**：看 [**《星海交易局》3D 实机原型**](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint)（[**▶ 1 分 49 秒一刀未剪录屏与原理解析页**](https://feng46430-cloud.github.io/starlight-market-ai-npc-blueprint/) · [**单机→高 DAU 演进白皮书 RFC**](https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint/blob/main/docs/SCALE-EVOLUTION-RFC.md)）。
 - **AI 评测（Eval）与策略产品**：看 [**02 · 评测、5-Gate 与概率仿真**](./02-ai-eval-and-simulation/)、[**03 · 评测校准与止损记录**](./03-deterministic-guardrails/human-vs-ai-sparring-playbook.md)、[**05 · 长对话降噪消融**](./05-rp-narrative-and-ablation/) 与 [**01 · 多 Agent 工作台**](./01-multi-agent-orchestrator/)。
-- **游戏 QA、延迟排障与架构决策**：看 [**04 · 4 段延迟拆解与底层排障**](./04-systems-benchmark-and-governance/) 与 [**跨项目 21 条 ADR 总索引**](./ADR-INDEX.md)（独立踩坑复盘见 [`ai-field-notes` 20 篇](https://github.com/feng46430-cloud/ai-field-notes)）。
+- **游戏 QA、延迟排障与架构决策**：看 [**04 · 4 段延迟拆解与底层排障**](./04-systems-benchmark-and-governance/)、[**跨项目 21 条 ADR 总索引**](./ADR-INDEX.md) 与开源工具 [**`thinking-regex-shield`**（`82/82` 单测全绿）](https://github.com/feng46430-cloud/thinking-regex-shield)（独立踩坑复盘见 [`ai-field-notes` 20 篇](https://github.com/feng46430-cloud/ai-field-notes)）。
 
 ---
 
@@ -94,12 +94,14 @@ python 02-ai-eval-and-simulation/demo-simulation/run_gacha_box_sim.py
 # 2) 长周期数值曲线校准与单维阈值重叠反例脚本
 python 02-ai-eval-and-simulation/demo-simulation/run_sim.py
 
-# 3) 01 模块内存态校验与 64 并发 CAS 压测（人工原话审批 + 64 并发 × 10 轮抢写零脏写，15/15）
+# 3) 01 模块内存态校验（15/15 CAS 并发）+ 多步 Agent 轨迹评测与 Replay-Diff 回归门禁（16/16）
 node --test 01-multi-agent-orchestrator/mve/mve.test.mjs
+node --test 01-multi-agent-orchestrator/mve/trajectory-eval.test.mjs
 
-# 4) 核验《星海交易局》脱敏诊断 JSON（75% 权重重算 + 分档审计）
+# 4) 核验《星海交易局》脱敏诊断 JSON + S1-S6 确定性合约回归（16/16）
 git clone https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint.git
 python starlight-market-ai-npc-blueprint/repro/verify_scorecard.py
+python starlight-market-ai-npc-blueprint/repro/verify_s1_s6_contracts.py
 ```
 
 </details>

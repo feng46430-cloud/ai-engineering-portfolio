@@ -45,5 +45,5 @@
 - [完整架构决策记录（ADR-001 ~ ADR-006）](./adr-highlights.md)
 - [失败模式与确定性拦截清单](./failure-modes-ledger.md)
 - [暂不做清单与 4 条文档一致性门禁](./scope-restraint-and-doc-gate.md)
-- [零依赖内存态状态校验演示切片（`./mve/`，14/14 单测全绿）](./mve/)：演示人工原话审批 + 逐条旧值 CAS 乐观锁与文本宽容兜底
+- [零依赖内存态状态校验演示切片（`./mve/`，`15/15` CAS 并发 + `16/16` L1/L2/L3 轨迹评测与 `Replay-Diff` 门禁）](./mve/)：演示人工原话审批 + 逐条旧值 CAS 乐观锁、文本宽容兜底，以及多步 Agent 工具参数校验、重试死循环拦截、`Pass^k` 与版本回放回归门禁
 - [多 Agent 上下文权限划分模式](./patterns.md)
