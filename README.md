@@ -98,10 +98,11 @@ python 02-ai-eval-and-simulation/demo-simulation/run_sim.py
 node --test 01-multi-agent-orchestrator/mve/mve.test.mjs
 node --test 01-multi-agent-orchestrator/mve/trajectory-eval.test.mjs
 
-# 4) 核验《星海交易局》脱敏诊断 JSON + S1-S6 确定性合约回归（16/16）
+# 4) 核验《星海交易局》脱敏诊断 JSON + S1-S6 确定性合约回归（16/16）+ N=60 长程记忆双时态/防投毒/隐喻基准
 git clone https://github.com/feng46430-cloud/starlight-market-ai-npc-blueprint.git
 python starlight-market-ai-npc-blueprint/repro/verify_scorecard.py
 python starlight-market-ai-npc-blueprint/repro/verify_s1_s6_contracts.py
+python starlight-market-ai-npc-blueprint/repro/bench_memory_supersession_and_metaphor.py
 ```
 
 </details>
