@@ -1,0 +1,5 @@
+{
+  "maxRetries": 3,
+  "requestTimeoutMs": 4500,
+  "legacyUnusedThreshold": 0.42
+}

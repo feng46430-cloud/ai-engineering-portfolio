@@ -1,0 +1,6 @@
+{
+  "maxRetries": 3,
+  "requestTimeoutMs": 4500,
+  "enableTelemetry": true,
+  "dialoguePoolSize": 16
+}

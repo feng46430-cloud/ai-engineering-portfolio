@@ -35,3 +35,16 @@ flowchart LR
 3. **跨平台 CI 层**：修改 3 个文件却报全仓 60 文件变更 → 定位为 `core.autocrlf=true` CRLF vs 基准 LF 哈希错配；
 4. **多 Agent 可观测性层**：流水线降级只报 `"pipeline failed"` → 补齐前置异常捕获与精确 `stepId` 追踪；
 5. **前端 DOM 与状态层**：全局同名 DOM ID 绑定隐藏层与 `</textarea>` 未转义串台修复。
+
+---
+
+## 4. 净室离线工程门禁（Unity 无锁 Roslyn 编译 × 零假配置 × 防主线程死锁）
+
+详单与可运行脚本见 [**`./unity-offline-gates/`**](./unity-offline-gates/)（兼容 Windows PowerShell 5.1 与 Linux/macOS `pwsh 7`）：
+
+- **Gate A — 离线无锁 Roslyn 编译（仅本地 Windows Unity 运行机）**：[`unity-offline-roslyn-and-config-gate.ps1`](./unity-offline-gates/unity-offline-roslyn-and-config-gate.ps1) 直读 `Library/Bee/artifacts/*.dag/*.rsp`，将产物重定向至临时目录后调用 Unity 自带 `dotnet.exe` + `csc.dll` 无锁验编，不抢占 Unity Editor 工程锁；在无 Bee 缓存或 Linux CI 上显式标记 **`SKIPPED`**（绝不伪装通过，传 `-RequireRoslyn` 则直接以退出码 `1` 拦截）。
+- **Gate B — 零假配置双向静态校验（跨平台便携 CI）**：剥离 C# 注释并保留字符串字面量，双向排查 JSON 中从未被脚本读取的死配置（`[dead-config]`）与脚本中引用但 JSON 未定义的幽灵配置（`[phantom-config]`）。
+- **Gate C — Unity 主线程防死锁扫描（跨平台便携 CI）**：扫描运行期 C# 阻塞同步等待（`.GetAwaiter().GetResult()`、`.Result`、`.Wait(`）防止 `UnitySynchronizationContext` 死锁，支持 `Tests/` 路径白名单与行级 `// ALLOW_BLOCKING_WAIT` 显式豁免。
+- **受控红 → 绿自检套件（`5/5` 全绿）**：使用 [`test-fixtures/`](./unity-offline-gates/test-fixtures/) 合成夹具验证 3 项受控红阻断与 2 项绿通/诚实跳过，运行 [`test_unity_offline_gates.py`](./unity-offline-gates/test_unity_offline_gates.py) 或 [`test_unity_offline_gates.ps1`](./unity-offline-gates/test_unity_offline_gates.ps1)：
+  - `python 04-systems-benchmark-and-governance/unity-offline-gates/test_unity_offline_gates.py`
+  - `pwsh -NoProfile -File 04-systems-benchmark-and-governance/unity-offline-gates/test_unity_offline_gates.ps1`

@@ -52,6 +52,33 @@ Implemented in `score_ai_flavor_weights()` using general Chinese psycholinguisti
 2. **Single-NPC Isolated Judge Contract**: Bind each judge request strictly to one active `npc` schema and reject any `flaw`/`reason` referencing an inactive character identifier.
 3. **Pilot Expansion Gate Re-Qualification (`N >= 20`, `>= 70%` Agreement)**: Re-score the calibrated judge + L1 deterministic gate on a fresh blind pilot and pass `raw_agreement >= 0.70`, `cohens_kappa >= 0.40`, and `cross_character_hallucinations == 0` (`ALLOW_EXPANSION`) before Stage-2 expansion.
 
+## Negative Empirical Finding: Dev Overfitting & `OR`-Rescue Specificity Collapse (`N = 11` Unseen Blind Holdout)
+
+Iterating a multi-tier cascade (`0ms L1 6D -> local 8B -> stronger LLM reviewer`) on the `N = 21` development anchor pushed Dev-set agreement to **`95.24%` (`20 / 21`, `κ = +0.877`, `TP=5, FP=0, FN=1, TN=15`)**. Running a subsequent blind human audit on **`N = 11` unseen holdout samples** from the same legacy dialogue pool exposed two critical failure modes:
+
+| Cascade Routing Mode (Unseen `N = 11` Holdout, `0 / 11` Positive) | True Negative Rate / Specificity | Empirical Mechanism Observed |
+| --- | :---: | --- |
+| **Tier 0+1 (`L1 6D + 8B`) Only** | `72.7%` (`8 / 11`) | Caught `8 / 11` stylistic/AI-tone failures; missed `2` deeper semantic contradictions (`ZH007`, `ZH065`) and `1` off-topic reply (`ZH001`) |
+| **`OR`-Rescue Mode** (Tier-2 LLM allowed to overturn Tier-1 grey-zone rejections) | **`45.5%` (`5 / 11`, `-27.2pp`)** | **Specificity collapse** (`8 - 5 + 2 = 5 / 11`): Tier-2 LLM overturned **5** Tier-1 rejections (`ZH037`, `ZH041`, `ZH055`, `ZH091`, `ZH095`) due to perplexity self-preference bias (Wataoka et al., `arXiv:2410.21819`), offsetting the **2** deeper semantic contradictions (`ZH007`, `ZH065`) it newly caught |
+| **`AND`-Only Funnel** (Tier-1 rejections stay final; Tier-2 reviews pass candidates only) | `90.9%` (`10 / 11`) *(Specificity-only)* | Preserved all `8` Tier-1 rejections and additionally caught logical contradictions (`ZH007`, `ZH065`), leaving `1` unflagged (`ZH001`) |
+
+> **Statistical Scope & Honesty Lock**: All `11` human-labeled holdout samples from the legacy generator were `FAIL` (`0 / 11` positive `PASS` labels). Consequently:
+> - `AND 90.9%` (`10 / 11`) measures **Specificity (True Negative Rate) only** — it is **not** a proven overall accuracy or balanced cascade law.
+> - **Cohen's Kappa (`κ`) degenerates on a single-class holdout**: it equals **`0.000`** for all three cascades above (since every human label is `FAIL` while each cascade predicts `3`, `6`, or `1` `PASS`, making $p_o = p_e$), and becomes `0/0` undefined when both raters output all-`FAIL`; meanwhile a trivial `return False` stub would score `100%` (`11 / 11`).
+> - **`AND` Recall and False-Rejection Rate (FRR) on genuinely good dialogue remain `UNVERIFIED`** until re-evaluated on a balanced positive + negative unseen holdout from a clean generation pipeline.
+> - The confirmed, defensible result from this holdout is strictly **negative**: (1) `N = 21` Dev `95.24% / κ = +0.877` overfit the dev slice, and (2) `OR`-rescue cascades suffer severe specificity collapse (`72.7% -> 45.5%`) when an LLM judge overrides deterministic/local AI-flavor rejections.
+
+## Clean-Room Blind Labeling & Anti-Overfitting Eval Toolkit
+
+To break dev-set memorization and annotator confirmation bias on future balanced holdouts, this directory includes a zero-dependency `Python 3.11+` + vanilla HTML/JS toolkit:
+
+| Artifact | Role & Engineering Guarantees |
+| --- | --- |
+| [`blind_labeler.html`](blind_labeler.html) | Single-hand hotkey blind-labeling UI (`1` PASS, `2–6`/`0` one-key failure taxonomy, `←`/`→` navigate). Physically hides model verdicts/buckets and includes a standalone built-in Demo Mode for zero-setup inspection. |
+| [`serve_labeler.py`](serve_labeler.py) | Local HTTP auto-load/auto-save server (`--input`, `--output`, `--port`). Enforces server-side verdict stripping on `GET /api/data`, strict label/reason sanitization + authoritative oracle merge on `POST /api/data`, path-traversal rejection, and atomic UTF-8 (no BOM) persistence. |
+| [`anti_overfit_input_gen.py`](anti_overfit_input_gen.py) | Parameterized `40/20/20/20` compositional player-input synthesizer (`relevant_ordered`, `irrelevant_ordered`, `disordered_noise`, `boundary_attack`) with domain-agnostic NPC fixtures, deterministic `--seed`, OS CSPRNG `--random-seed`, and optional `--slot-bank` JSON overrides. |
+| [`test_blind_eval_toolkit.py`](test_blind_eval_toolkit.py) | Deterministic `unittest` suite verifying exact `40/20/20/20` proportions, seed reproducibility/novelty, live ephemeral-port HTTP load/save round-trip, label sanitization, path-traversal blocking, and Controlled RED -> GREEN invariants. |
+
 ## Quick Repro
 
 Run from `02-ai-eval-and-simulation/judge-calibration-pilot/`:
@@ -59,6 +86,21 @@ Run from `02-ai-eval-and-simulation/judge-calibration-pilot/`:
 ```bash
 python run_pilot_kappa_gate.py
 python run_pilot_kappa_gate.py --self-test
+python anti_overfit_input_gen.py --self-test
+python test_blind_eval_toolkit.py
+```
+
+Launch the local blind-labeling workbench (auto-loads records with verdicts stripped server-side and atomically saves labels to `pilot_n21_real_audit_labeled.json`):
+
+```bash
+python serve_labeler.py --input pilot_n21_real_audit.json --port 18765
+```
+
+Generate a fresh 20-item `40/20/20/20` stratified evaluation set (reproducible or random seed):
+
+```bash
+python anti_overfit_input_gen.py --n 20 --seed 20261130
+python anti_overfit_input_gen.py --n 20 --random-seed
 ```
 
 ## Upstream Generation Root Causes (Beyond the Judge)
