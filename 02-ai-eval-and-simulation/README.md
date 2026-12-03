@@ -2,36 +2,36 @@
 
 ## 零、15 秒总览：四项评测与校验对照
 
-| 演进维度 | BEFORE（未治理基线） | AFTER（规格门禁与校准后） |
+| 演进维度 | BEFORE（未治理基线） | AFTER（规则校验与校准后） |
 | :--- | :--- | :--- |
 | **1. 五层卡池期望守恒与防摸包仿真**<br>（[`run_gacha_box_sim.py`](./demo-simulation/run_gacha_box_sim.py) 可复现） | • 朴素随机：5,000 盒中 `31.3%` 空盒、`1/1` 唯一卡超发 `63` 张<br>• 尾包死保底：尾包出货占比飙至 `28.6%`（摸包漏洞），并拉高 `+28.7%` 隐性期望通胀 | 整盒保底 + Fisher-Yates 均匀洗牌 + 基础掉率补偿守恒 + `1/1` 全局耗尽锁：<br>• 空盒 `0%`、单盒期望精确守恒 `1.10`、尾包占比回归均匀 `8.26%`、`mulberry32` 确定性复现 |
-| **2. 长周期数值曲线校准**<br>（[`run_sim.py`](./demo-simulation/run_sim.py) 可复现） | 旧版纯乘法衰减公式下：<br>• 常规发布 40 轮后由 `890` 反跌至 `619`；连续 40 次破圈仍卡在 T0<br>• 爆发后高回落未设窗口上限 → 15 轮留存跌至 `21%`<br>• 单一粉丝指标无法区分高社媒热度与强巡演实绩 | 引入保底增量与非线性衰减窗口上限后：<br>• 5 条跨年成长轨道单调收敛（2 年 `2.1万` → 12 年 `8,890.8万` T5）<br>• 用单维阈值重叠反例推演引出 **三支柱晋级门禁（粉丝 × 声望 × 实绩）** |
-| **3. AI 批量生成测试用例** | 直接喂需求文档产出：过期废案与未落地规划混入、宽表截断，形式校验全绿却写出与代码相反的断言；执行列堆砌代码术语新人难跑 | 建立 **5-Gate 文档×源码核验 + 独立读回复审**：强制拆出「当前可测 / 未落地预留 / 跨文档冲突」，拆分为白话前台列 + 灰盒排查锚点列，配套导出格式基础自检（[`validate_csv.py`](./demo-simulation/validate_csv.py)） |
+| **2. 长周期数值曲线校准**<br>（[`run_sim.py`](./demo-simulation/run_sim.py) 可复现） | 旧版纯乘法衰减公式下：<br>• 常规发布 40 轮后由 `890` 反跌至 `619`；连续 40 次破圈仍卡在 T0<br>• 爆发后高回落未设窗口上限 → 15 轮留存跌至 `21%`<br>• 单一粉丝指标无法区分高社媒热度与强巡演实绩 | 引入保底增量与非线性衰减窗口上限后：<br>• 5 条跨年成长轨道单调收敛（2 年 `2.1万` → 12 年 `8,890.8万` T5）<br>• 用单维阈值重叠反例推演引出 **三维度晋级条件（粉丝 × 声望 × 实绩）** |
+| **3. AI 批量生成测试用例** | 直接喂需求文档产出：过期废案与未落地规划混入、宽表截断，形式校验全绿却写出与代码相反的断言；执行列堆砌代码术语新人难跑 | 建立 **5 步文档×源码核验 + 独立复核**：强制拆出「当前可测 / 未落地预留 / 跨文档冲突」，拆分为新人能照跑的白话操作列 + 供排障用的定位列，同源导出两份表并附导出格式自检（[`validate_csv.py`](./demo-simulation/validate_csv.py)） |
 | **4. 多仓配置/导表排障** | 构建报错仅查最后提交人，因共用账号、批量导出覆盖与父类联动易误判源头 | 拆分为 **「人工漏操作 / 代码缺陷 / 工具缺防呆」** 三维度归因，推动工具侧补齐前置防呆 |
 
 ---
 
-## 一、通用方法论 A：5-Gate 文档×源码防幻觉 QA 框架
+## 一、通用方法论 A：5 步文档×源码防幻觉 QA 流程
 
 ### S · Situation（行业共性痛点）
 在大型软件与游戏研发管线中，直接把需求文档喂给大模型生成测试用例几乎不可用：文档过期或含未开发规划、宽表拉取静默截断、忽略嵌入子文档导致漏测、用例要么全是代码术语（新人看不懂）要么过于泛化（出 Bug 无法定责）。同时，CI 导表与配置检查报错量大，传统人工只看最后提交人极易误判责任。
 
 ### T · Task（核心目标）
-抽象一套**防 AI 幻觉、对齐真实实现、新人易执行且资深易排障**的通用测试用例与测试沙盒验收方法论，并配套 CI 配置异常的三维归因思路。
+抽象一套**防 AI 幻觉、对齐真实实现、新人易执行且资深易排障**的通用测试用例与测试沙盒验收流程，并配套 CI 配置异常的三维归因思路。
 
-### A · Action（通用 5-Gate 方法论设计）
-1. **以强制串行 5-Gate 替代“盲目 AI 批量产出”**
+### A · Action（通用 5 步核验流程设计）
+1. **用 5 步串行核验替代“盲目 AI 批量产出”**
    - **Gate 1–2（全量采集 × 实现核验）**：强制核验文档完整性与嵌入引用，并对照实际实现把需求拆为三类——**当前可测 / 未落地预留隔离区 / 跨文档冲突清单**，从源头杜绝假 Bug。
-   - **Gate 3（写前 4 维覆盖审计）**：强制展开状态互斥组合矩阵、边界异常与持久化场景，并绑定可执行验证锚点。
-   - **Gate 4（前台白话 × 后台灰盒分离）**：执行步骤列零代码术语确保新人秒上手；排查辅助列内嵌定位锚点，提单即可直达定责。
-   - **Gate 5（测试沙盒反向映射 + 单源双输出）**：由用例反推测试沙盒摆桩规格，脚本同源导出评审稿与导入表并通过格式/防重/乱码确定性门禁（配套脱敏示例表与格式校验脚本见下方 `validate_csv.py`）。
+   - **Gate 3（写前 4 维覆盖检查）**：强制展开状态互斥组合矩阵、边界异常与持久化场景，并绑定可执行验证锚点。
+   - **Gate 4（前台白话 × 后台排障分离）**：执行步骤列零代码术语确保新人秒上手；排查辅助列内嵌定位信息，提单即可直达定责。
+   - **Gate 5（测试沙盒反向映射 + 同源导出两份表）**：由用例反推测试沙盒配置，脚本同源导出评审稿与导入表并通过格式/防重/乱码固定规则校验（配套脱敏示例表与格式校验脚本见下方 `validate_csv.py`）。
 2. **闭环测试沙盒、引擎协议联动冒烟与 CI 三维归因思路**
-   - 由核心用例反推隔离验收沙盒做闭环回归，避免在大地图/复杂环境中低效跑测；已将上述「引擎 MCP 实机操控 + 动态改参/毫秒级自动回滚 + 位移/守恒不变量断言 + 新增未知 Error 日志门禁」方法论沉淀为引擎无关、零外部依赖的参考实现 [**`mcp-qa-gym-mve`**](./mcp-qa-gym-mve/)（JSON-RPC 2.0 Mock 引擎 + 6 站 `TP_QA_*` 声明式沙盒清单，支持 `Controlled RED -> GREEN` 自动自检）；
+   - 由核心用例反推隔离验收沙盒做闭环回归，避免在大地图/复杂环境中低效跑测；已将上述「引擎 MCP 实机操控 + 动态改参/毫秒级自动回滚 + 位移/守恒不变量断言 + 新增未知 Error 日志检查」方法论沉淀为引擎无关、零外部依赖的参考实现 [**`mcp-qa-gym-mve`**](./mcp-qa-gym-mve/)（JSON-RPC 2.0 Mock 引擎 + 6 个定点 `TP_QA_*` 声明式沙盒清单，支持 `Controlled RED -> GREEN` 自动自检）；
    - 将多仓配置/导出异常（含父类资产级联改动、孤儿配置与锁阻塞）从根源拆为「人工漏操作 / 代码缺陷 / 工具缺防呆」三类归因并去重催办，避免仅按最后提交人误追责。
 
 ### R · 通用工程价值
-- 阻断过期废案与未落地规划混入测试集，显著降低 AI 用例的断言幻觉与漏先决风险；
-- 形成从「文档审计 → 沙盒验收 → 格式门禁」的可复用通用方法论闭环。
+- 阻断过期废案与未落地规划混入测试集，显著降低 AI 用例的断言幻觉与漏掉前置条件的风险；
+- 形成从「文档审计 → 沙盒验收 → 固定规则校验」的可复用通用流程闭环。
 
 ```mermaid
 flowchart LR
@@ -39,7 +39,7 @@ flowchart LR
     G2["Gate 2: 源码核验"]
     G3["Gate 3: 4维审计"]
     G4["Gate 4: 前后台分离"]
-    G5["Gate 5: 确定性门禁"]
+    G5["Gate 5: 固定规则校验"]
     G1 --> G2 --> G3 --> G4 --> G5
 ```
 
@@ -58,7 +58,7 @@ flowchart LR
 2. **基于校准输出逐项修正规则**：
    - 引入保底增量与档位曝光系数，修正旧版乘法公式在低基数阶段被静默衰减吞噬的问题；
    - 通过 3 档回落敏感度对照（15 轮留存 `97% / 47% / 21%`），锁定爆发后回落期上限为 3 轮；
-   - 通过单维粉丝阈值在 4,000 万区间无法区分“高社媒热度”与“强巡演实绩”的定性反例推演，确立**三支柱晋级门禁（粉丝 × 声望 × 实绩）**；
+   - 通过单维粉丝阈值在 4,000 万区间无法区分“高社媒热度”与“强巡演实绩”的定性反例推演，确立**三维度晋级条件（粉丝 × 声望 × 实绩）**；
    - 确立 **7 步确定性单轮结算顺序**（后续随规则维度扩展演进为 **3 步核心主干 + 5 条条件查表附录**，单轮平均判断次数减半且数值一致），消除同轮多规则读写竞态。
 
 ### R · Result（可验证结果）
@@ -73,13 +73,13 @@ flowchart LR
 | **五层卡池期望守恒与防摸包仿真** | [`./demo-simulation/run_gacha_box_sim.py`](./demo-simulation/run_gacha_box_sim.py) | 5,000 盒三态概率对照：朴素随机 vs 尾包保底（暴露摸包漏洞与 `+28.7%` 期望通胀）vs 整盒保底 + Fisher-Yates 洗牌 + 基础掉率补偿守恒 + `1/1` 全局锁：`python 02-ai-eval-and-simulation/demo-simulation/run_gacha_box_sim.py` |
 | **多策略成长曲线确定性校准脚本** | [`./demo-simulation/run_sim.py`](./demo-simulation/run_sim.py) | 复现旧乘法衰减曲线 vs 非线性校准曲线、回落窗口敏感度与单维阈值重叠反例：`python 02-ai-eval-and-simulation/demo-simulation/run_sim.py` |
 | **导出表基础格式自检附件** | [`./demo-simulation/validate_csv.py`](./demo-simulation/validate_csv.py) | 对已入库只读示例 [`sample_testcases.csv`](./demo-simulation/sample_testcases.csv) 执行基础 UTF-8 BOM、列齐、ID 防重与乱码自检 |
-| **Mock-MCP QA 沙盒自回滚代理** | [`./mcp-qa-gym-mve/`](./mcp-qa-gym-mve/) | 6 站引擎无关 JSON-RPC 2.0 沙盒闭环与 3 故障受控红→绿自检：`python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test` |
-| **双阶段裁判校准门禁（T-01）** | [`./judge-calibration-pilot/`](./judge-calibration-pilot/) | `N=21` 中文盲标预检触发 `BLOCK_EXPANSION`（`N>=20, >=70%` 门限）：叠加 L1 6 维 AI 味检测器捕获 `7/9` `ai_cs_tone`、挽回 `4/6` 假阳性，一致率 `47.62% → 66.67% (+19.05pp)`、Kappa `-0.222 → +0.039`，拦截 `11/100` 串角色幻觉：`python 02-ai-eval-and-simulation/judge-calibration-pilot/run_pilot_kappa_gate.py --self-test` |
-| **净室盲标工作台与反过拟合评测工具链** | [`blind_labeler.html`](./judge-calibration-pilot/blind_labeler.html) · [`serve_labeler.py`](./judge-calibration-pilot/serve_labeler.py) · [`anti_overfit_input_gen.py`](./judge-calibration-pilot/anti_overfit_input_gen.py) · [`test_blind_eval_toolkit.py`](./judge-calibration-pilot/test_blind_eval_toolkit.py) | 服务端物理剥离模型判决的单手快捷键盲标 UI + 参数化 `40/20/20/20` 分桶防过拟合输入生成器；并记录负向实证（`N=21` Dev `95.24% / κ=+0.877` 在 `N=11` 未见盲测暴露过拟合，`OR` 翻案因困惑度偏置令特异度 `72.7% → 45.5%`、放过 5 条 AI 腔回复；因 `0/11` 正例，`AND` 召回与 Kappa 标记未验）：`python 02-ai-eval-and-simulation/judge-calibration-pilot/anti_overfit_input_gen.py --self-test` 与 `python 02-ai-eval-and-simulation/judge-calibration-pilot/test_blind_eval_toolkit.py` |
+| **Mock-MCP QA 沙盒自回滚代理** | [`./mcp-qa-gym-mve/`](./mcp-qa-gym-mve/) | 6 个定点引擎无关 JSON-RPC 2.0 沙盒闭环与 3 故障受控红→绿自检：`python 02-ai-eval-and-simulation/mcp-qa-gym-mve/run_qa_agent.py --self-test` |
+| **双阶段裁判校准脚本** | [`./judge-calibration-pilot/`](./judge-calibration-pilot/) | 先小样本盲标校准再扩量（`N>=20, >=70%`）：在 `N=21` 试点中，基线裁判一致率 `47.6%`（`κ=-0.222`），叠加 L1 6 维检测升至 `66.7%`（`κ=+0.039`），仍未达线并触发 `BLOCK_EXPANSION` 早停：`python 02-ai-eval-and-simulation/judge-calibration-pilot/run_pilot_kappa_gate.py --self-test` |
+| **屏蔽模型结果的人工盲标与反过拟合工具** | [`blind_labeler.html`](./judge-calibration-pilot/blind_labeler.html) · [`serve_labeler.py`](./judge-calibration-pilot/serve_labeler.py) · [`anti_overfit_input_gen.py`](./judge-calibration-pilot/anti_overfit_input_gen.py) · [`test_blind_eval_toolkit.py`](./judge-calibration-pilot/test_blind_eval_toolkit.py) | 服务端屏蔽模型判决的人工盲标页面 + `40/20/20/20` 参数化输入生成器，附 `N=11` 未见盲测过拟合与 `OR` 翻案特异度退化负向记录：`python 02-ai-eval-and-simulation/judge-calibration-pilot/anti_overfit_input_gen.py --self-test` 与 `python 02-ai-eval-and-simulation/judge-calibration-pilot/test_blind_eval_toolkit.py` |
 | **上下文与 Token 审计** | [`./token-economics-audit.md`](./token-economics-audit.md) | Token 拆账与 Transformer U 型注意力上下文瘦身审计案例 |
 
-### 附：上下文 U 型注意力实时 X 光透视（实机运行截屏 · 已脱敏）
+### 附：上下文 U 型注意力位置排查（实机运行截屏 · 已脱敏）
 
-针对 Transformer 长上下文的“中间迷失（Lost-in-the-Middle）”效应，在实机工作台内置逐条 X 光透视，直接可视化每段提示词/知识库/变量落点在左崖（0–12%）、中部谷底（12–85%）还是右崖（85–100%），并实时核算前置标签过滤拦截与状态折叠节省字数：
+针对 Transformer 长上下文的“中间迷失（Lost-in-the-Middle）”效应，在实机工作台内置逐条位置检查面板，直接可视化每段提示词、知识库和变量落在开头（0–12%）、中段（12–85%）还是末尾（85–100%），并实时核算前置标签过滤拦截与状态折叠节省字数：
 
 ![全局 U 型注意力分布与实时 X 光实机界面](../assets/ui-xray-ucurve.png)
