@@ -82,7 +82,7 @@ jobs:
                       continue
                   hits = secret_re.findall(txt)
                   if hits:
-                      errs.append(f'SECRET_OR_PATH:{rel}:{set(hits)}')
+                      errs.append(f'SECRET_OR_PATH:{rel}:count={len(hits)}')
                   if f.suffix.lower() == '.md':
                       for m in link_re.finditer(txt):
                           t = m.group(1).strip()
